@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>裏声強化ミックスボイス ループ練習</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f0f0f; color: #fff; margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .video-container { width: 100%; max-width: 640px; background: #000; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+        .controls { padding: 25px 20px; width: 90%; max-width: 500px; text-align: center; box-sizing: border-box; }
+        .status { background: #212121; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; border-left: 4px solid #3ea6ff; }
+        .status span { font-weight: bold; color: #3ea6ff; }
+        .input-group { margin: 20px 0; background: #1f1f1f; padding: 15px; border-radius: 8px; }
+        input { width: 90px; background: #2f2f2f; border: 1px solid #444; color: white; padding: 8px; border-radius: 4px; text-align: center; font-size: 16px; margin: 0 5px; }
+        button { background: #3ea6ff; color: #0f0f0f; border: none; padding: 14px 28px; border-radius: 25px; font-weight: bold; font-size: 16px; margin-top: 10px; width: 100%; max-width: 300px; box-shadow: 0 4px 15px rgba(62,166,255,0.3); transition: transform 0.1s; cursor: pointer; }
+        button:active { transform: scale(0.96); }
+    </style>
+</head>
+<body>
+
+<div class="video-container">
+    <div class="video-wrapper">
+        <div id="player"></div>
+    </div>
+</div>
+
+<div class="controls">
+    <div class="status">
+        LOOP RANGE: <span>7:29</span> 〜 ENDLESS
+    </div>
+    
+    <div class="input-group">
+        START TIMESTAMP:<br><br>
+        <input type="number" id="startSec" value="449"> SEC
+        <p style="font-size: 11px; color: #aaa; margin: 8px 0 0 0;">(7分29秒 = 449秒)</p>
+    </div>
+
+    <button onclick="applyAndPlay()">PRACTICE START</button>
+</div>
+
+<script>
+    // ローカル(file:///)環境でもAPIを読み込めるように明示的にhttpsプロトコルを指定
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    var player;
+    var videoId = 'm1_JMm1AOtk'; 
+
+    function onYouTubeIframeAPIReady() {
+        var sec = document.getElementById('startSec').value;
+        player = new YT.Player('player', {
+            videoId: videoId,
+            playerVars: { 
+                'playsinline': 1, 
+                'rel': 0, 
+                'modestbranding': 1,
+                'start': sec
+            },
+            events: { 'onStateChange': onPlayerStateChange }
+        });
+    }
+
+    function applyAndPlay() {
+        var sec = document.getElementById('startSec').value;
+        var min = Math.floor(sec / 60);
+        var s = sec % 60;
+        document.querySelector('.status span').innerText = min + ":" + (s < 10 ? '0' : '') + s;
+        
+        player.seekTo(sec);
+        player.playVideo();
+    }
+
+    function onPlayerStateChange(event) {
+        // 動画が完全に終了（ENDED = 0）したら設定した秒数に巻き戻してループ
+        if (event.data == YT.PlayerState.ENDED) {
+            var sec = document.getElementById('startSec').value;
+            player.seekTo(sec);
+            player.playVideo();
+        }
+    }
+</script>
+</body>
+</html>
